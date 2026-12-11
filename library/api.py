@@ -4,7 +4,9 @@ import sqlite3
 from dataclasses import asdict
 from typing import Any
 
-from library import catalog, loans, reports
+from pathlib import Path
+
+from library import catalog, exporter, loans, reports
 from library.auth import Forbidden, authenticate, require_admin
 from library.loans import NoCopiesLeft
 
@@ -49,3 +51,14 @@ def popular(conn: sqlite3.Connection, token: str | None) -> Response:
     except Forbidden:
         return 403, {"error": "admin only"}
     return 200, {"books": [asdict(p) for p in reports.popular_books(conn)]}
+
+
+def export_my_history(
+    conn: sqlite3.Connection, token: str | None, filename: str, *, export_dir: Path
+) -> Response:
+    """Members can export their own loan history as a CSV file."""
+    member = authenticate(conn, token)
+    if member is None:
+        return 401, {"error": "login required"}
+    path = exporter.export_member_history(conn, member.id, filename, export_dir=export_dir)
+    return 201, {"file": path.name}
