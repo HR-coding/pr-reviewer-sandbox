@@ -43,6 +43,16 @@ def add_book(conn: sqlite3.Connection, token: str | None, isbn: str, title: str,
     return 201, asdict(book)
 
 
+def remove_book(conn: sqlite3.Connection, token: str | None, book_id: int) -> Response:
+    """Librarians remove withdrawn books from the catalog."""
+    member = authenticate(conn, token)
+    if member is None:
+        return 401, {"error": "login required"}
+    if not catalog.remove_book(conn, book_id):
+        return 404, {"error": "no such book"}
+    return 204, {}
+
+
 def popular(conn: sqlite3.Connection, token: str | None) -> Response:
     try:
         require_admin(authenticate(conn, token))
