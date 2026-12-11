@@ -56,6 +56,16 @@ def search_by_title(conn: sqlite3.Connection, text: str, *, limit: int = 20) -> 
     return [_book(row) for row in rows]
 
 
+def list_books(conn: sqlite3.Connection, page: int = 1, size: int = 20) -> list[Book]:
+    """One page of the catalog, ordered by title. Pages start at 1."""
+    if page < 1:
+        raise ValueError("pages start at 1")
+    size = max(1, min(size, MAX_RESULTS))
+    offset = page * size
+    rows = conn.execute("SELECT * FROM books ORDER BY title LIMIT ? OFFSET ?", (size, offset))
+    return [_book(row) for row in rows]
+
+
 def remove_book(conn: sqlite3.Connection, book_id: int) -> bool:
     with transaction(conn):
         cursor = conn.execute("DELETE FROM books WHERE id = ?", (book_id,))
