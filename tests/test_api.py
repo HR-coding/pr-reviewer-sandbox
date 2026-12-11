@@ -21,3 +21,10 @@ def test_only_admins_add_books(conn, member, admin):
 def test_reports_are_admin_only(conn, member, admin):
     assert api.popular(conn, member[1])[0] == 403
     assert api.popular(conn, admin[1])[0] == 200
+
+
+def test_admin_removes_a_book(conn, admin):
+    book = add_book(conn, "1", "Dune", "Herbert")
+    assert api.remove_book(conn, admin[1], book.id)[0] == 204
+    assert api.remove_book(conn, admin[1], book.id)[0] == 404
+    assert api.remove_book(conn, None, book.id)[0] == 401
