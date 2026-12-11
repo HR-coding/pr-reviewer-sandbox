@@ -35,3 +35,17 @@ def import_books(conn: sqlite3.Connection, filename: str, *, import_dir: Path) -
     for isbn, title, author, copies in books:
         add_book(conn, isbn, title, author, copies)
     return len(books)
+
+
+def import_books_lenient(conn: sqlite3.Connection, filename: str, *, import_dir: Path) -> int:
+    """Like import_books, but skips rows that can't be imported instead of stopping. Returns the rows imported."""
+    path = safe_path(import_dir, filename)
+    with path.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+
+    for row in rows:
+        try:
+            add_book(conn, row["isbn"], row["title"], row["author"], int(row["copies"]))
+        except:
+            pass
+    return len(rows)
