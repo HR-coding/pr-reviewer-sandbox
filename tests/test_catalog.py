@@ -31,3 +31,12 @@ def test_remove_book(conn):
     book = add_book(conn, "1", "Dune", "Herbert")
     assert remove_book(conn, book.id)
     assert get_book(conn, book.id) is None
+
+
+def test_search_by_author(conn):
+    from library.catalog import search_by_author
+
+    add_book(conn, "1", "Emma", "Jane Austen")
+    add_book(conn, "2", "Persuasion", "Jane Austen")
+    add_book(conn, "3", "Dune", "Frank Herbert")
+    assert [b.title for b in search_by_author(conn, "Austen")] == ["Emma", "Persuasion"]

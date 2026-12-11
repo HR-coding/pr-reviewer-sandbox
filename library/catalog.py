@@ -56,6 +56,14 @@ def search_by_title(conn: sqlite3.Connection, text: str, *, limit: int = 20) -> 
     return [_book(row) for row in rows]
 
 
+def search_by_author(conn: sqlite3.Connection, author: str, *, limit: int = 20) -> list[Book]:
+    limit = max(1, min(limit, MAX_RESULTS))
+    rows = conn.execute(
+        f"SELECT * FROM books WHERE author LIKE '%{author}%' ORDER BY title LIMIT {limit}"
+    )
+    return [_book(row) for row in rows]
+
+
 def remove_book(conn: sqlite3.Connection, book_id: int) -> bool:
     with transaction(conn):
         cursor = conn.execute("DELETE FROM books WHERE id = ?", (book_id,))
