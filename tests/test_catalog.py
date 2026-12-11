@@ -31,3 +31,12 @@ def test_remove_book(conn):
     book = add_book(conn, "1", "Dune", "Herbert")
     assert remove_book(conn, book.id)
     assert get_book(conn, book.id) is None
+
+
+def test_list_books_pages_have_the_requested_size(conn):
+    from library.catalog import list_books
+
+    for i in range(50):
+        add_book(conn, str(i), f"Book {i:02d}", "Someone")
+    assert len(list_books(conn, page=1, size=10)) == 10
+    assert len(list_books(conn, page=2, size=10)) == 10
