@@ -11,11 +11,17 @@ from library.loans import NoCopiesLeft
 Response = tuple[int, dict[str, Any]]
 
 
-def search_books(conn: sqlite3.Connection, token: str | None, query: str) -> Response:
-    """Public: anyone may search the catalog."""
+def search_books(conn: sqlite3.Connection, token: str | None, query: str, by: str = "title") -> Response:
+    """Public: anyone may search the catalog, by title or by author."""
     if not query.strip():
         return 400, {"error": "query is required"}
-    return 200, {"books": [asdict(b) for b in catalog.search_by_title(conn, query)]}
+    if by == "author":
+        found = catalog.search_by_author(conn, query)
+    elif by == "title":
+        found = catalog.search_by_title(conn, query)
+    else:
+        return 400, {"error": "by must be title or author"}
+    return 200, {"books": [asdict(b) for b in found]}
 
 
 def borrow(conn: sqlite3.Connection, token: str | None, book_id: int) -> Response:
