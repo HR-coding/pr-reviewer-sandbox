@@ -26,3 +26,10 @@ export async function refreshLoans(client, render) {
     render([`Could not load your loans: ${error.message}`]);
   }
 }
+
+// Keep the list current while the page is open.
+export function startAutoRefresh(client, render, everyMs = 60_000) {
+  setInterval(() => {
+    client.myLoans().then(({ loans }) => render(loanLines(loans)));
+  }, everyMs);
+}
