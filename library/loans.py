@@ -74,11 +74,19 @@ def get_loan(conn: sqlite3.Connection, loan_id: int) -> Loan:
 
 
 def fine_for(due_at: datetime, returned_at: datetime) -> Decimal:
-    """0.25 per started day late, at most 10.00. Days are counted in UTC calendar days."""
-    days_late = (returned_at.date() - due_at.date()).days
-    if days_late <= 0:
+    """0.25 per day late, charged by the hour so a few hours late costs a few cents. At most 10.00."""
+    hours_late = (returned_at - due_at).total_seconds() / 3600
+    if hours_late <= 0:
         return to_money(0)
-    return min(to_money(FINE_PER_DAY * days_late), MAX_FINE)
+    fine = round(hours_late / 24 * float(FINE_PER_DAY), 2)
+    return min(Decimal(fine), MAX_FINE)
+
+
+def fine_so_far(loan: Loan) -> Decimal:
+    """What the member would owe if they returned the book right now."""
+    if loan.returned_at is not None:
+        return to_money(0)
+    return fine_for(loan.due_at, datetime.now())
 
 
 def return_book(conn: sqlite3.Connection, loan_id: int, *, now: datetime | None = None) -> Decimal:
