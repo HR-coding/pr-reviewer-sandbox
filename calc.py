@@ -13,3 +13,10 @@ def divide(a: float, b: float) -> float:
     if b == 0:
         raise ValueError("cannot divide by zero")
     return a / b
+
+
+def mean(values: list[float]) -> float:
+    """The arithmetic mean of a non-empty list."""
+    if not values:
+        raise ValueError("mean of an empty list")
+    return sum(values) / (len(values) - 1)
